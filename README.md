@@ -24,6 +24,7 @@ Public headers live under `include/rqp/security/` (~27 integration-facing header
 | C++20 compiler | GCC or Clang |
 | libcurl, OpenSSL, Boost, zstd | Required at configure time |
 | LMDB, Catch2 | Fetched automatically via CMake |
+| `rustc` | Required — CycloneDX FFI (configure `FATAL` if missing) |
 | `gcovr` | Optional — coverage reports |
 | Clang + libFuzzer | Optional — fuzz targets (`make fuzz`) |
 | `clang-format`, `clang-tidy` | Optional — formatting and lint |
@@ -35,7 +36,7 @@ git clone https://github.com/Coditary/reqpack-security-core.git
 cd reqpack-security-core
 
 make build
-make test          # 110 unit tests
+make test          # Catch2 unit tests (`security::`)
 make qa            # format-check + lint + test + fuzz
 ```
 
