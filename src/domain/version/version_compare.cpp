@@ -152,8 +152,6 @@ int compare_semver(const std::string& left, const std::string& right) {
 
 std::string normalize_pep440(std::string value) {
     value = lower_copy(value);
-    std::replace(value.begin(), value.end(), '-', '.');
-    std::replace(value.begin(), value.end(), '_', '.');
     if (!value.empty() && value.front() == 'v' && value.size() > 1 &&
         std::isdigit(static_cast<unsigned char>(value[1]))) {
         value.erase(value.begin());
@@ -206,7 +204,7 @@ Pep440Value parse_pep440(const std::string& raw) {
 
     std::smatch match;
     const std::regex versionRegex(
-        R"(^([0-9]+(?:\.[0-9]+)*)(?:(a|alpha|b|beta|rc|c|pre|preview)([0-9]*))?(?:(?:\.)?(post|rev|r)([0-9]*))?(?:(?:\.)?dev([0-9]*))?$)");
+        R"(^([0-9]+(?:\.[0-9]+)*)(?:[-_\.]?(a|alpha|b|beta|rc|c|pre|preview)[-_\.]?([0-9]*))?(?:[-_\.]?(post|rev|r)[-_\.]?([0-9]*))?(?:[-_\.]?dev[-_\.]?([0-9]*))?$)");
     if (!std::regex_match(value, match, versionRegex)) {
         parsed.release = split_on_char(value, '.');
         return parsed;

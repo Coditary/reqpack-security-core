@@ -30,6 +30,11 @@ TEST_CASE("pep440 comparator orders dev prerelease final post and local", "[unit
     CHECK(version_compare_values("1.0", "1.0.post1", spec) < 0);
     CHECK(version_compare_values("1!1.0", "9.9", spec) > 0);
     CHECK(version_compare_values("1.0+local.1", "1.0", spec) > 0);
+    CHECK(version_compare_values("1.0-a1", "1.0", spec) < 0);
+    CHECK(version_compare_values("1.0_rc1", "1.0", spec) < 0);
+    CHECK(version_compare_values("1.0-b2", "1.0rc1", spec) < 0);
+    CHECK(version_compare_values("1.0-post1", "1.0", spec) > 0);
+    CHECK(version_compare_values("1.0-rc1", "1.0rc1", spec) == 0);
 }
 
 TEST_CASE("maven comparable comparator normalizes common qualifiers", "[unit][version_compare][maven]") {
