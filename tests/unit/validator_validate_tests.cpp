@@ -135,6 +135,26 @@ class StaticMetadataProvider final : public PluginMetadataProvider {
     }
 };
 
+class FileReportingValidator : public Validator {
+  public:
+    using Validator::Validator;
+    std::vector<ValidationFinding> findings;
+
+  protected:
+    std::vector<ValidationFinding> scanGraph(const Graph& graph) const override {
+        (void)graph;
+        return findings;
+    }
+};
+
+std::string read_file(const std::filesystem::path& path) {
+    std::ifstream input(path, std::ios::binary);
+    REQUIRE(input.is_open());
+    std::ostringstream buffer;
+    buffer << input.rdbuf();
+    return buffer.str();
+}
+
 } // namespace
 
 TEST_CASE("validator returns nullptr for null graph", "[unit][validator][validate]") {
@@ -854,4 +874,42 @@ TEST_CASE("validator blocks vulnerable Maven package from scoped OSV index", "[u
     REQUIRE_FALSE(validator.getLastFindings().empty());
     CHECK(validator.getLastFindings().front().id == "GHSA-jfh8-c2jp-5v3q");
     CHECK(validator.getLastFindings().front().severity == "critical");
+}
+
+TEST_CASE("validator writes json report file when reports are enabled", "[unit][validator][report]") {
+    TempDir tempDir {"reqpack-validator-report"};
+    SecuritySettings config = test_security_settings();
+    config.security.onUnsafe = UnsafeAction::CONTINUE;
+    config.reports.enabled = true;
+    config.reports.format = "json";
+    config.reports.outputPath = (tempDir.path() / "nested" / "report.json").string();
+
+    FileReportingValidator validator(nullptr, config);
+    validator.findings = {make_finding("high", 8.1)};
+
+    Graph graph = make_graph();
+    CHECK(validator.validate(&graph) == &graph);
+
+    const std::string rendered = read_file(config.reports.outputPath);
+    CHECK(rendered.find("\"findings\"") != std::string::npos);
+    CHECK(rendered.find("high") != std::string::npos);
+    CHECK(rendered.find("ripgrep") != std::string::npos);
+}
+
+TEST_CASE("validator writes cyclonedx report when format is cyclonedx", "[unit][validator][report]") {
+    TempDir tempDir {"reqpack-validator-cdx-report"};
+    SecuritySettings config = test_security_settings();
+    config.security.onUnsafe = UnsafeAction::CONTINUE;
+    config.reports.enabled = true;
+    config.reports.format = "cyclonedx";
+    config.reports.outputPath = (tempDir.path() / "report.json").string();
+
+    FileReportingValidator validator(nullptr, config);
+    validator.findings = {make_finding("medium", 5.0)};
+
+    Graph graph = make_graph();
+    CHECK(validator.validate(&graph) == &graph);
+
+    const std::string rendered = read_file(config.reports.outputPath);
+    CHECK(rendered.find("components") != std::string::npos);
 }

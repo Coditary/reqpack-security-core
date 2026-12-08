@@ -20,6 +20,10 @@ struct SecurityInteractionConfig {
 
 struct SecurityReportConfig {
     bool enabled{false};
+    std::string format{"json"};
+    std::string outputPath{"reqpack-report.json"};
+    bool includeValidationFindings{true};
+    bool includeDependencyGraph{true};
 };
 
 struct SecuritySettings {
