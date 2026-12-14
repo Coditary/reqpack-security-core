@@ -877,7 +877,7 @@ TEST_CASE("validator blocks vulnerable Maven package from scoped OSV index", "[u
 }
 
 TEST_CASE("validator writes json report file when reports are enabled", "[unit][validator][report]") {
-    TempDir tempDir {"reqpack-validator-report"};
+    TempDir tempDir{"reqpack-validator-report"};
     SecuritySettings config = test_security_settings();
     config.security.onUnsafe = UnsafeAction::CONTINUE;
     config.reports.enabled = true;
@@ -897,7 +897,7 @@ TEST_CASE("validator writes json report file when reports are enabled", "[unit][
 }
 
 TEST_CASE("validator writes cyclonedx report when format is cyclonedx", "[unit][validator][report]") {
-    TempDir tempDir {"reqpack-validator-cdx-report"};
+    TempDir tempDir{"reqpack-validator-cdx-report"};
     SecuritySettings config = test_security_settings();
     config.security.onUnsafe = UnsafeAction::CONTINUE;
     config.reports.enabled = true;
