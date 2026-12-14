@@ -4,6 +4,7 @@
 #include "rqp/security/vulnerability_database.h"
 
 #include <filesystem>
+#include <mutex>
 
 namespace {
 

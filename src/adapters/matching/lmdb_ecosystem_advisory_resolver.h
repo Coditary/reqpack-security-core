@@ -4,6 +4,11 @@
 #include "rqp/security/security_settings.h"
 #include "rqp/security/vulnerability_database.h"
 
+#include <map>
+#include <memory>
+#include <mutex>
+#include <string>
+
 class LmdbEcosystemAdvisoryResolver final : public IEcosystemAdvisoryResolver {
     SecuritySettings config;
     const IAdvisoryReader* primaryReader{nullptr};
